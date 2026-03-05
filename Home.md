@@ -49,7 +49,7 @@ Unterschätze nicht den Strom bei voller Lautstärke und 4 LED-Zonen! Nutze für
 **Q: Mein System bleibt komplett stumm. Was ist los?**
 > 1. Checke den **Mux-Trigger**: Liegt GPIO 18 auf dem korrekten Pegel? (LOW = Bluetooth, HIGH = WLAN). 
 > 2. Checke den **Amp-Standby**: GPIO 14 (Amp Power) muss auf HIGH stehen, sonst schläft der Verstärker.
-> 3. Checke den **GND-Jumper (H4)**: Ist er geschlossen?
+> 3. Checke den **GND-Jumper (GNDC)**: Ist er geschlossen?
 
 **Q: Der Sound über WLAN stottert oder bricht ab!**
 > Der PSRAM des ESP32-S3 wird nicht erkannt. Ohne PSRAM läuft der Speicherpuffer sofort voll. Prüfe in den ESPHome-Logs, ob der 8MB Speicher initialisiert wurde und kontrolliere deine Lötstellen an den Pins 33 bis 37 (diese müssen zwingend frei bleiben!).
