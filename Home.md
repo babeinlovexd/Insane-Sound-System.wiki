@@ -19,8 +19,8 @@ Der Class-D Verstärker arbeitet bei 24V am oberen Limit. Auf der Unterseite des
 ### 2. Die 22-Ohm I2S-Terminierung
 Auf der Platine sind kleine SMD-Pads (22 bis 33 Ohm) direkt an den Audio-Datenleitungen der beiden ESPs vorgesehen. **Lass diese nicht weg!** Sie verhindern Signalreflexionen auf den Leiterbahnen. Sie sitzen absichtlich extrem nah an den ESP-Pins, um das I2S-Signal perfekt sauber zum Multiplexer zu schicken (kein Knacken, kein Jitter).
 
-### 3. Der Star-Ground Jumper (H4)
-Um Störgeräusche vom 24V-Netzteil oder den LEDs aus dem Audio-Signal fernzuhalten, nutzt das Board getrennte Masseflächen (GND und GND-E). **Ganz wichtig:** Wenn du mit dem Bestücken fertig bist, musst du den Jumper "H4" mit einem kleinen Löttropfen oder einer Stiftleiste schließen! Nur hier dürfen sich die beiden Massen berühren.
+### 3. Der Star-Ground Jumper (GNDC)
+Um Störgeräusche vom 24V-Netzteil oder den LEDs aus dem Audio-Signal fernzuhalten, nutzt das Board getrennte Masseflächen (GND und GND-E). **Ganz wichtig:** Wenn du mit dem Bestücken fertig bist, musst du den Jumper "GNDC" mit einem kleinen Löttropfen oder einer Stiftleiste schließen! Nur hier dürfen sich die beiden Massen berühren.
 
 ### 4. VORSICHT: Der MP1584 Step-Down Wandler
 Bevor du das MP1584-Modul fest auf das Board lötest oder den 5V-Lüfter / die LEDs anschließt: Schließe 24V an den Eingang des Moduls an und **miss die Ausgangsspannung mit einem Multimeter!** Drehe an dem kleinen Potentiometer auf dem Modul, bis exakt **5.0V** anliegen. Wenn du das vergisst, jagt das Modul im schlimmsten Fall 24V in deinen 5V-Kreis und grillt deine Komponenten.
