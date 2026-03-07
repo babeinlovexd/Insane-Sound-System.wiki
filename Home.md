@@ -30,14 +30,45 @@ Unterschätze nicht den Strom bei voller Lautstärke und 4 LED-Zonen! Nutze für
 
 ---
 
-## 💻 3. Flashen & Software-Setup
+## 💻 3. Software-Setup & Flashing
 
-### Der Bluetooth-ESP (D1 Mini)
-* **Gefahr beim Flashen:** Wenn der D1 Mini bereits auf die Hauptplatine gelötet ist, **ZIEHE DAS 24V-NETZTEIL AB**, bevor du das USB-Kabel in den D1 Mini steckst. PC-USB-Strom und 24V-Bordspannung dürfen sich nicht in die Quere kommen.
+### ⚠️ WICHTIGER SICHERHEITSHINWEIS
+**Bevor du ein USB-Kabel anschließt:** Trenne unbedingt das **24V-Netzteil** von der Platine! Eine gleichzeitige Versorgung über 24V (Bordspannung) und USB (vom PC) kann zur Zerstörung der ESP32-Module, deines USB-Ports oder deines gesamten Rechners führen.
 
-### Das Mainboard (ESP32-S3 via ESPHome)
-* **Die `secrets.yaml` vorbereiten:** Damit das ESP32-S3 Mainboard erfolgreich kompiliert wird, musst du in deinem ESPHome-Verzeichnis die `secrets.yaml` korrekt anlegen. Trage dort exakt deine Werte für `api encryption`, `ota password`, `wifi ssid`, `wifi password` und `ap password` ein. 
-* **PSRAM Aktivierung:** In der `ESPHome` Konfiguration für den S3 ist der PSRAM-Block (`mode: octal`, `speed: 80MHz`) bereits korrekt hinterlegt. Prüfe beim ersten Start im Log, ob dort `PSRAM: 8192 KB found` steht. Nur dann ist das Biest wirklich wach!
+---
+
+### 3.1 Erst-Installation (Kabelgebunden)
+
+#### Bluetooth-Modul (ESP32 D1 Mini)
+Das Bluetooth-Gehirn läuft auf einem ESP32 D1 Mini mit dem Projekt "INSANE-BL V4".
+
+1. **Verkabelung:** Schließe den D1 Mini direkt via Micro-USB an deinen PC an (24V muss getrennt sein!).
+2. **Arduino IDE:** Öffne die Datei `insane_bl_v4_ino.ino`.
+3. **Konfiguration:** Wähle als Board "ESP32 Dev Module".
+4. **Upload:** Nach dem erfolgreichen Flashen startet der Chip im WiFi-Manager-Modus, falls kein WLAN bekannt ist.
+
+#### Haupt-Controller (ESP32-S3 via ESPHome)
+Das Mainboard nutzt einen ESP32-S3-DevKitC-N16R8 für die Steuerung und das WLAN-Streaming.
+
+1. **Vorbereitung:** Erstelle im ESPHome-Verzeichnis eine `secrets.yaml` und trage dort deine Zugangsdaten für `api_encryption_key`, `ota_password`, `wifi_ssid` und `wifi_password` ein.
+2. **PSRAM-Check:** Die Konfiguration für den **8MB Octal PSRAM** ist im YAML bereits für volle Leistung hinterlegt (`mode: octal`, `speed: 80MHz`).
+3. **Flash:** Verbinde den S3 via USB mit deinem PC und starte die Installation über das ESPHome Dashboard ("Install" -> "Plug into this computer").
+
+---
+
+### 🔄 3.2 Komfort-Updates via OTA (Over-the-Air)
+
+Sobald die Erst-Installation abgeschlossen ist und beide Chips in deinem WLAN hängen, musst du das Gehäuse für Updates nie wieder öffnen.
+
+#### Bluetooth-Updates (Arduino)
+* Das Modul erscheint in der Arduino IDE unter **Tools -> Port** als Netzwerk-Gerät mit dem Hostnamen `INSANE-BL-V4`.
+* Wähle diesen Port aus, um Code-Änderungen an der Audio-Logik oder den Metadaten kabellos einzuspielen.
+
+#### Mainboard-Updates (ESPHome)
+* Nutze das ESPHome Dashboard, klicke bei deinem Projekt auf **"Install"** und wähle **"Wireless"**.
+* Das System nutzt das in deiner `secrets.yaml` definierte Passwort für eine sichere Übertragung.
+
+> **Pro-Tipp:** Nutze OTA-Updates bevorzugt, während die Anlage normal über das 24V-Netzteil versorgt wird. Dies ist der sicherste Weg, da keine physische Verbindung zwischen der Elektronik und deinem Computer besteht.
 
 ---
 
