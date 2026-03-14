@@ -1,92 +1,66 @@
-# 📖 Insane Sound System V4 – Der ultimative Aufbau-Guide & FAQ
+# 📖 Insane Sound System V5 – Der ultimative Aufbau-Guide
 
-Willkommen im Maschinenraum! Das **Insane Sound System V4** ist kein simples Steckbrett-Projekt mehr, sondern ein hochintegriertes Custom-Board. Damit beim Zusammenbau alles glattgeht und das System am Ende auch wirklich rauschfrei und "insane" klingt, gibt es hier die wichtigsten Pro-Tipps und Lösungen für häufige Fehler.
-
----
-
-## 🛠️ 1. Bauteil-Beschaffung
-Das Board ist so designt, dass du keine exotischen Teile von teuren Spezial-Distributoren brauchst.
-* **Alles aus einer Hand:** Du kannst die komplette Stückliste (BOM) in größeren, günstigen Sets bei **AliExpress** oder für eine schnellere Lieferung bei **Amazon** bestellen. 
-* **Achtung beim Mainboard:** Achte beim Kauf des ESP32-S3 *zwingend* darauf, dass es die Variante **N16R8** (16MB Flash, 8MB Octal-PSRAM) ist. Ohne die 8MB PSRAM wird der Audio-Puffer für die Webradio-Streams nicht funktionieren!
+Willkommen beim Aufbau deines Insane Sound Systems! Diese Anleitung führt dich Schritt für Schritt von der leeren Platine bis zum ersten rauschfreien Audio-Stream.
 
 ---
 
-## 🔥 2. Löten & Hardware-Aufbau (Die Top 5 Regeln)
-
-### 1. Das TPA3110D2 Hitze-Pad (Exposed Pad)
-Der Class-D Verstärker arbeitet bei 24V am oberen Limit. Auf der Unterseite des Chips befindet sich ein metallisches Pad. **Dieses Pad MUSS zwingend und flächig mit den Thermal-Vias (den kleinen Löchern) auf der Platine verlötet werden.** Die Hitze muss in die Kupferfläche der Platine abfließen können. Nutze hierfür am besten etwas Lötpaste und Heißluft oder einen Lötkolben mit ordentlich Power.
-
-### 2. Die 22-Ohm I2S-Terminierung
-Auf der Platine sind kleine SMD-Pads (22 bis 33 Ohm) direkt an den Audio-Datenleitungen der beiden ESPs vorgesehen. **Lass diese nicht weg!** Sie verhindern Signalreflexionen auf den Leiterbahnen. Sie sitzen absichtlich extrem nah an den ESP-Pins, um das I2S-Signal perfekt sauber zum Multiplexer zu schicken (kein Knacken, kein Jitter).
-
-### 3. Der Star-Ground Jumper (GNDC)
-Um Störgeräusche vom 24V-Netzteil oder den LEDs aus dem Audio-Signal fernzuhalten, nutzt das Board getrennte Masseflächen (GND und GND-E). **Ganz wichtig:** Wenn du mit dem Bestücken fertig bist, musst du den Jumper "GNDC" mit einem kleinen Löttropfen oder einer Stiftleiste schließen! Nur hier dürfen sich die beiden Massen berühren.
-
-### 4. VORSICHT: Der MP1584 Step-Down Wandler
-Bevor du das MP1584-Modul fest auf das Board lötest oder den 5V-Lüfter / die LEDs anschließt: Schließe 24V an den Eingang des Moduls an und **miss die Ausgangsspannung mit einem Multimeter!** Drehe an dem kleinen Potentiometer auf dem Modul, bis exakt **5.0V** anliegen. Wenn du das vergisst, jagt das Modul im schlimmsten Fall 24V in deinen 5V-Kreis und grillt deine Komponenten.
-
-### 5. Kabelquerschnitte (Wire Gauge)
-Unterschätze nicht den Strom bei voller Lautstärke und 4 LED-Zonen! Nutze für den **24V-Stromeingang** und die **Lautsprecherausgänge** mindestens Kabel mit 1.5mm² (AWG 15/16) Querschnitt. Zu dünne Kabel führen zu Spannungsabfällen bei tiefen Bässen.
+## 🛠️ 1. Bauteile beschaffen & PCB fertigen lassen
+Lade die Gerber-Dateien aus dem Repo herunter und lasse die Platine bei einem Fertiger deines Vertrauens produzieren. 
+Alle benötigten Komponenten für die Bestückung (insbesondere die wunderbar von Hand zu lötenden 1206 SMD-Bauteile) findest du in unserer Stückliste. Die Bauteile lassen sich bequem und kostengünstig über Aliexpress oder für eine schnellere Lieferung über Amazon beziehen.
 
 ---
 
-## 💻 3. Software-Setup & Flashing
+## 🔥 2. Löten & Hardware-Aufbau
+Für das fehlerfreie Bestücken der Platine ist unsere interaktive Stückliste dein bester Freund.
+<a href="https://htmlpreview.github.io/?https://github.com/babeinlovexd/Insane-Sound-System/blob/main/BOM/PCB_insane%20sound%20system%20v5.1_rev0.html">👉 <b>Interaktive Bestückungshilfe (iBOM) öffnen</b></a>
 
-### ⚠️ WICHTIGER SICHERHEITSHINWEIS
-**Bevor du ein USB-Kabel anschließt:** Trenne unbedingt das **24V-Netzteil** von der Platine! Eine gleichzeitige Versorgung über 24V (Bordspannung) und USB (vom PC) kann zur Zerstörung der ESP32-Module, deines USB-Ports oder deines gesamten Rechners führen.
-
----
-
-### 3.1 Erst-Installation (Kabelgebunden)
-
-#### Bluetooth-Modul (ESP32 D1 Mini)
-Das Bluetooth-Gehirn läuft auf einem ESP32 D1 Mini mit dem Projekt "INSANE-BL V4".
-
-1. **Verkabelung:** Schließe den D1 Mini direkt via Micro-USB an deinen PC an (24V muss getrennt sein!).
-2. **Arduino IDE:** Öffne die Datei `insane_bl_v4_ino.ino`.
-3. **Konfiguration:** Wähle als Board "ESP32 Dev Module".
-4. **Upload:** Nach dem erfolgreichen Flashen startet der Chip im WiFi-Manager-Modus, falls kein WLAN bekannt ist.
-
-#### Haupt-Controller (ESP32-S3 via ESPHome)
-Das Mainboard nutzt einen ESP32-S3-DevKitC-N16R8 für die Steuerung und das WLAN-Streaming.
-
-1. **Vorbereitung:** Erstelle im ESPHome-Verzeichnis eine `secrets.yaml` und trage dort deine Zugangsdaten für `api_encryption_key`, `ota_password`, `wifi_ssid` und `wifi_password` ein.
-2. **PSRAM-Check:** Die Konfiguration für den **8MB Octal PSRAM** ist im YAML bereits für volle Leistung hinterlegt (`mode: octal`, `speed: 80MHz`).
-3. **Flash:** Verbinde den S3 via USB mit deinem PC und starte die Installation über das ESPHome Dashboard ("Install" -> "Plug into this computer").
+**Wichtige Hinweise beim Löten:**
+* **GNDC Lötbrücke:** Der "GNDC" ist eine Lötbrücke (Solder Jumper) auf der Platine. Wenn du mit dem Bestücken fertig bist, musst du diese beiden halbmondförmigen Pads zwingend mit einem Tropfen Lötzinn verbinden, um die getrennten Masseflächen sauber zusammenzuführen.
+* **TPA3110D2 Hitze-Pad:** Das metallische Pad auf der Unterseite des Verstärkers muss flächig mit den Thermal-Vias der Platine verlötet werden, damit die Hitze abfließen kann.
+* **Stromversorgung:** Wir bevorzugen für dieses Board die MP1584 Module mit festen 5V Ausgangsspannung. Diese kannst du direkt und sicher auflöten.
 
 ---
 
-### 🔄 3.2 Komfort-Updates via OTA (Over-the-Air)
+## 💻 3. Software-Setup: ESPHome & Mainboard (ESP32-S3)
+Im ersten Software-Schritt flashen wir das Mainboard initial über ein USB-Kabel.
 
-Sobald die Erst-Installation abgeschlossen ist und beide Chips in deinem WLAN hängen, musst du das Gehäuse für Updates nie wieder öffnen.
-
-#### Bluetooth-Updates (Arduino)
-* Das Modul erscheint in der Arduino IDE unter **Tools -> Port** als Netzwerk-Gerät mit dem Hostnamen `INSANE-BL-V4`.
-* Wähle diesen Port aus, um Code-Änderungen an der Audio-Logik oder den Metadaten kabellos einzuspielen.
-
-#### Mainboard-Updates (ESPHome)
-* Nutze das ESPHome Dashboard, klicke bei deinem Projekt auf **"Install"** und wähle **"Wireless"**.
-* Das System nutzt das in deiner `secrets.yaml` definierte Passwort für eine sichere Übertragung.
-
-> **Pro-Tipp:** Nutze OTA-Updates bevorzugt, während die Anlage normal über das 24V-Netzteil versorgt wird. Dies ist der sicherste Weg, da keine physische Verbindung zwischen der Elektronik und deinem Computer besteht.
+1. Ziehe die Datei `insane-sound-system-v5.yaml` (aus dem Ordner `ESPHome/`) und die `insane-style.css` (aus dem Ordner `Webserver/`) in dein lokales ESPHome-Verzeichnis (normalerweise unter `homeassistant/esphome/`).
+2. *Optional:* Wenn eine Frontpanel-Erweiterung erwünscht ist, ziehe auch die `insane-frontpanel.yaml` (aus dem Ordner `(DEV)Insane Frontpanel/`) in dieses Verzeichnis.
+3. Stelle sicher, dass deine `secrets.yaml` vollständig ist und exakt diese Einträge enthält: `api_encryption_key`, `ota_password`, `wifi_ssid`, `wifi_password` und `ap_password`.
+4. Verbinde den ESP32-S3 per USB-Kabel mit dem PC und flashe ihn über das ESPHome-Dashboard.
 
 ---
 
-## ❓ 4. Häufige Fragen & Troubleshooting (FAQ)
+## 📡 4. Das Bluetooth-Modul flashen (mit dem InsaneFlasher)
+Sobald dein Mainboard (S3) im WLAN läuft, flashen wir den Bluetooth-Chip (WROOM) drahtlos:
 
-**Q: Warum wird der TPA3110 und der MP1584 so warm, obwohl gerade gar keine Musik läuft?**
-> Das ist völlig normal! Bei 24V Versorgungsspannung entstehen hohe Schaltverluste. Der Class-D Verstärker taktet intern permanent hin und her, auch wenn es still ist. Die Hitze steigt quadratisch mit der Spannung. Genau dafür ist der 5V-Gehäuselüfter (gesteuert über GPIO 42) vorgesehen!
+**🪟 Für Windows-Nutzer (Empfohlen):**
+* Lade dir die neueste `InsaneFlasher.exe` aus dem `InsaneFlasher/Windows/` Ordner herunter.
+* Doppelklick auf die `.exe` – das Tool startet sofort (keine Installation nötig).
+
+**🍎/🐧 Für macOS & Linux Nutzer:**
+* Stelle sicher, dass Python 3 auf deinem System installiert ist, und lade dir den Quellcode `InsaneFlasher.py` herunter.
+* Installiere die nötigen Pakete im Terminal: `pip install customtkinter requests esptool zeroconf pillow`
+* Starte das Tool: `python3 InsaneFlasher.py`
+
+**Der Flash-Vorgang:**
+Wähle dein Insane Sound System im Tool aus und klicke einfach auf den großen roten Button **"UPDATE JETZT INSTALLIEREN"**. Das Tool lädt automatisch die neueste Firmware herunter, bringt den Chip in den Flash-Modus, installiert das Update und startet das Insane Sound System neu. Lehn dich einfach zurück!
+
+---
+
+## 🔄 5. Zukünftige OTA-Updates (Over-the-Air)
+Sobald das System einmal komplett eingerichtet ist, musst du das Gehäuse für zukünftige Updates nie wieder aufschrauben oder USB-Kabel anschließen. 
+* **Mainboard (S3):** Updates für ESPHome laufen bequem und kabellos direkt über den "Wireless" Button in deinem ESPHome-Dashboard.
+* **Bluetooth (WROOM):** Für Updates der Bluetooth-Firmware startest du einfach wieder den InsaneFlasher. Das Tool findet das Insane Sound System im Netzwerk und spielt die neue Version nahtlos über die Luft ein.
+
+---
+
+## ❓ 6. Häufige Fragen & Troubleshooting (FAQ)
 
 **Q: Mein System bleibt komplett stumm. Was ist los?**
 > 1. Checke den **Mux-Trigger**: Liegt GPIO 18 auf dem korrekten Pegel? (LOW = Bluetooth, HIGH = WLAN). 
-> 2. Checke den **Amp-Standby**: GPIO 14 (Amp Power) muss auf HIGH stehen, sonst schläft der Verstärker.
-> 3. Checke den **GND-Jumper (GNDC)**: Ist er geschlossen?
+> 2. Checke die **GNDC Lötbrücke**: Ist sie wirklich mit einem Lötzinntropfen geschlossen?
+> 3. Checke den **Amp-Standby**: GPIO 10 muss vom ESP32 auf HIGH gezogen werden.
 
-**Q: Der Sound über WLAN stottert oder bricht ab!**
-> Der PSRAM des ESP32-S3 wird nicht erkannt. Ohne PSRAM läuft der Speicherpuffer sofort voll. Prüfe in den ESPHome-Logs, ob der 8MB Speicher initialisiert wurde und kontrolliere deine Lötstellen an den Pins 33 bis 37 (diese müssen zwingend frei bleiben!).
-
-**Q: Die WS2811 LEDs flackern wild oder reagieren falsch.**
-> Prüfe die Lötstellen am **SN74AHCT125N** (Level-Shifter). Der ESP gibt nur 3.3V Datensignale aus, die WS2811 brauchen aber saubere 5V Signale. Wenn der Level-Shifter nicht richtig sitzt oder keine sauberen 5V vom Step-Down bekommt, fangen die LEDs an zu spinnen.
-
-**Q: Das I2C-Bussystem (LM75AD Sensoren) streikt.**
-> Du hast drei Temperatur-Sensoren verbaut. Prüfe die Lötbrücken (A0, A1, A2) an den Sensoren selbst. Jeder LM75AD muss eine einzigartige I2C-Hardware-Adresse haben, sonst blockieren sie sich gegenseitig auf dem Bus.
+**Q: Das System brummt stark oder es gibt Knackgeräusche.**
+> Hast du eventuell den GNDC Lötjumper vergessen? Ohne diesen sauberen Massepunkt schweben die Potentiale und Störsignale haben freie Fahrt.
